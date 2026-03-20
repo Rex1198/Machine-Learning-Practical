@@ -1,0 +1,87 @@
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+
+
+data = {
+    "Patient ID": ["000345", "000124", "001758", "000994", "001233", "001145", "000222"],
+    "Age": [45, 60, 22, 38, 36, 77, 65],
+    "Height [cm]": [167, 181, 158, 185, 164, 190, 180],
+    "Weight [kg]": [67, 78, 57, 90, 72, 75, 110]
+}
+
+df = pd.DataFrame(data)
+
+new_patient = {
+    "Patient ID": "001122",
+    "Age": 51,
+    "Height [cm]": 177,
+    "Weight [kg]": 81
+}
+
+df = pd.concat([df, pd.DataFrame([new_patient])], ignore_index=True)
+
+
+def func_norm(v):
+    v= np.array(v, dtype=float)
+    v_min = np.min(v)
+    v_max = np.max(v)
+
+    v_norm = (v - v_min) / (v_max - v_min)
+    return v_norm
+
+
+df["Age_norm"] = func_norm(df["Age"])
+df["Height_norm"] = func_norm(df["Height [cm]"])
+df['Weight_norm'] = func_norm(df["Weight [kg]"])
+
+df.to_csv("patient.csv", index= False)
+
+average_age = df["Age"].mean()
+print("Average age:", average_age)
+
+youngest_patients = df[df["Age"] <= average_age]
+youngest_patients.to_csv("youngest patients.csv", index=False)
+
+df_patients = pd.read_csv(r"C:\Users\Myat Min Khant\Desktop\THI BOOKS\Fourth Semester\Machine Learning\Practical\patient.csv")
+
+counts = df["Height [cm]"].value_counts().sort_index()
+
+
+plt.bar(counts.index, counts.values, width=1)
+
+plt.xlabel("Height [cm]")
+plt.ylabel("N")
+plt.title("Histogram")
+plt.yticks([0, 0.5, 1])
+
+plt.xticks(range(min(counts.index), max(counts.index) + 1), rotation=45)
+
+plt.show()
+
+
+fig, axes = plt.subplots(1, 2)
+axes[0].scatter(df["Age_norm"], df["Height_norm"])
+axes[0].set_xlabel("Age")
+axes[0].set_ylabel("Height")
+axes[0].set_xlim(0, 1)
+axes[0].set_ylim(0, 1)
+
+# ---- Right plot: Age vs Weight ----
+axes[1].scatter(df["Age_norm"], df["Weight_norm"])
+axes[1].set_xlabel("Age")
+axes[1].set_ylabel("Weight")
+axes[1].set_xlim(0, 1)
+axes[1].set_ylim(0, 1)
+
+# Title
+fig.suptitle("Correlation Plot")
+
+plt.show()
+
+
+r_age_height = df["Age"].corr(df["Height [cm]"])
+r_age_weight = df["Age"].corr(df["Weight [kg]"])
+
+print("Age vs Height:", r_age_height)
+print("Age vs Weight:", r_age_weight)
